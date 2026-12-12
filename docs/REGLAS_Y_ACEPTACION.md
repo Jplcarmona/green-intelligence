@@ -1,0 +1,59 @@
+# Reglas y aceptación del MVP local
+
+El MVP de Green Intelligence registra y consulta datos en navegador. El entorno de validación usa datos sintéticos y las transacciones de prueba que se registren localmente. Las reglas empresariales proceden de la Visión IA transcrita por el Prompt Maestro. El documento primario de la Visión IA queda pendiente de cotejo. La ficha del reto confirma el contexto operativo, los equipos involucrados y la restricción de divulgación.
+
+## Reglas empresariales
+
+| ID | Regla | Criterio observable |
+| --- | --- | --- |
+| R01 | Registrar y consultar clientes, productos, ventas, compras y existencias. | Una operación válida se puede recuperar después de recargar la aplicación. Al actualizar información permitida, la consulta refleja la versión guardada. |
+| R02 | Mantener un acumulado vivo desde el día 1 del mes. | Un guardado válido del mes cambia el acumulado y las consultas afectadas. Una operación de otro mes aparece en el periodo correspondiente. |
+| R03 | Mostrar en la ficha del cliente el historial de productos vendidos, la última compra y la frecuencia. | Las transacciones del cliente seleccionado corresponden a su historial. La frecuencia se indica como insuficiente cuando faltan observaciones para calcularla. |
+| R04 | Clasificar como frecuente con al menos tres ventas en el año y última compra hace 90 días o menos. Clasificar como frío con más de 90 días desde la última compra. | Verificar ambos umbrales y sus fronteras. Los umbrales se pueden modificar sin cambiar las pantallas. |
+| R05 | Sugerir producto, cantidad y fecha con historial suficiente. Abstenerse con menos de tres ventas. Cuando la compra esperada no llega, incluir el cliente en seguimiento. | Cada sugerencia muestra su fundamento. Un cliente con dos ventas puede consultarse, pero su historial no activa una sugerencia. |
+| R06 | Exigir confirmación humana de la sugerencia. El registro externo se realiza en la plataforma que utilice la empresa. | La confirmación deja un estado y evidencia local de la acción. El procedimiento manual y la referencia externa se validarán con la empresa. |
+| R07 | Agregar COP directamente. Convertir USD con la TRM oficial aplicable a la fecha de la transacción y conservar la tasa aplicada. Habilitar tasa manual solo ante fallo, con control y auditoría. | La consulta distingue moneda original, valor convertido, fecha y tasa aplicada. Cambiar la tasa disponible para nuevas operaciones no modifica una operación histórica. |
+| R08 | Consultar informes en la aplicación e imprimirlos desde el navegador. Mantener el acceso a la información dentro del entorno autorizado. | El informe muestra periodo, unidad monetaria y resultados coherentes con las transacciones. El resultado impreso conserva las etiquetas y cifras necesarias. |
+
+Fuentes empresariales y alcance de referencia en el material del proyecto. Prompt Maestro, §§2, 10–12 y 17, y `02_Documentacion/Ficha_original_del_reto.pdf` del paquete Green Services.
+
+## Decisiones provisionales para la prueba local
+
+| Tema | Convención de la prueba | Pendiente de la empresa |
+| --- | --- | --- |
+| Año, reloj y unidad de conteo | Año calendario y fechas civiles. El corte inicial es 31 de octubre de 2026 y se puede cambiar en Inicio o Informes. Guardar un registro posterior adelanta el corte predeterminado. Cada venta confirmada hasta el corte cuenta una vez. Un cliente sin ventas confirmadas se presenta sin historial. | Año calendario o móvil, zona y hora de corte, factura frente a línea, y efecto de anulaciones, devoluciones y correcciones. |
+| Recurrencia y cantidad | La ficha muestra el promedio de días entre fechas de compra distintas. Para sugerencias, se agrupan las cantidades del mismo día por cliente y producto y se requieren tres fechas distintas. La mediana de las cantidades da la cantidad sugerida. La última fecha más la mediana de los intervalos, redondeada al día más cercano, da la fecha estimada. Cuando la fecha ya pasó respecto al corte, se agrega un motivo de seguimiento. | Grano, tratamiento de ventas del mismo día, datos irregulares, redondeo según unidad y señal para pasar de sugerencia a seguimiento. |
+| Inventario | Calcular el saldo por producto y fecha de corte a partir del último conteo al cierre del día, sumando compras confirmadas y restando ventas confirmadas posteriores. Sin conteo, incluir todos los movimientos registrados. Un saldo negativo indica un faltante. Mostrar «Sin datos» si faltan tanto el conteo como los movimientos confirmados. Las sugerencias usan este saldo. | Fuente autorizada, ubicaciones, reservas, unidades y conciliación con inventario físico. |
+| Monedas | Usar la tasa simulada de la fecha en el entorno de prueba. Si falta, el formulario permite ingresar una tasa de prueba positiva con motivo y registro de auditoría. COP prescinde de la tasa. En los indicadores en COP se suman importes con precisión decimal y se redondea el total a dos decimales. El detalle redondea cada línea a dos decimales, por lo que la suma de líneas redondeadas puede diferir del total del informe. | Canal oficial de consulta, tasa efectiva en fechas sin publicación, precisión y redondeo, responsable de contingencia y evidencia necesaria. |
+| Datos y resultados | Utilizar el paquete como fuente de desarrollo y prueba. Las adquisiciones de prueba tienen proveedor y los importes didácticos son antes de impuestos. Los indicadores de ventas y compras se presentan con su propia definición. | Campos y granularidad de fuentes reales, significado de «la compra es de alguien», impuestos, descuentos, permisos y criterios financieros. |
+| Componentes inteligentes | Validar recurrencia y sugerencias mediante reglas reproducibles y explicables. | AGENT 09 dirige la evolución predictiva y el asistente. La evaluación empresarial requiere alcance autorizado, datos representativos y comparación temporal contra una regla base. El asistente requiere herramientas con permisos y comprobaciones de calidad, precisión y seguridad. [Perfil de AGENT 09](../AGENTS.md#agent-09--ai--machine-learning-engineer) |
+
+## Aceptación en el entorno sintético
+
+Ejecutar las pruebas con una copia de trabajo o una base local destinada a pruebas. Registrar fecha de corte, estado inicial, operación, resultado observado y evidencia de aprobación. Usar identificadores de prueba y comparar vistas con sus fuentes.
+
+| Prueba | Preparación y acción | Resultado esperado |
+| --- | --- | --- |
+| A01 · Persistencia | Crear un cliente y un producto de prueba. Registrar una venta COP. Guardar y volver a abrir el historial. | El cliente, el producto y la venta conservan identificadores, fecha, cantidad, moneda y valor. Repetir la consulta conserva el mismo total. |
+| A02 · Acumulado | Anotar el acumulado del mes. Registrar una venta COP por 100.000 en ese periodo y una compra por un importe distinto. Repetir con una fecha de otro mes. | El primer total de ventas sube en 100.000. La compra afecta su propio indicador. Ambos periodos conservan los importes que les corresponden. |
+| A03 · Conversión | Comprobar el caso controlado COP de 2 × 100.000 menos 10 % y el caso USD de 3 × USD 100 con tasa simulada de 4.000 COP/USD. | Los resultados son 180.000 COP y 1.200.000 COP. El descuento corresponde al fixture de transformación. La tasa USD empleada queda asociada a la operación. |
+| A04 · TRM histórica | Consultar una venta USD, guardar la venta con la misma moneda, fecha e importe original y volver a consultar. Registrar otra venta USD en una fecha para la que la fuente simulada carezca de tasa con Operaciones y con Finanzas. | La primera conserva importe convertido y tasa aplicada. La segunda requiere un rol autorizado, valor positivo y motivo. La auditoría registra el usuario que aplicó la contingencia de prueba. |
+| A05 · Frecuente y frío | Preparar ventas en el año de cálculo y verificar clientes con dos y tres operaciones. Probar últimas compras a 89, 90 y 91 días de una fecha de corte controlada. | A 90 días el cliente sigue fuera de frío y cumple frecuente si tiene tres ventas en el año. A 91 días pasa a frío y deja de cumplir frecuente. Con dos ventas no cumple frecuente. |
+| A06 · Recurrencia y stock | Preparar el equivalente sintético de Norte con tres ventas del producto cada 45 días, cantidades de 10 cajas, última compra el 12 de octubre y 4 cajas disponibles al corte. Simular también disponibilidad suficiente y ausencia de registro. | El escenario Norte sugiere 10 cajas para el 26 de noviembre y señala insuficiencia. Los otros casos distinguen disponibilidad suficiente y desconocida. |
+| A07 · Abstención y llamada | Verificar los equivalentes sintéticos de Taller, con dos ventas, y de Sur, con historial insuficiente para justificar un pedido y última compra antigua. Buscar también un cliente inexistente. | Taller queda sin sugerencia. Sur puede aparecer en seguimiento sin un pedido inventado. La consulta de cliente inexistente devuelve un estado vacío o un error comprensible. |
+| A08 · Confirmación | Revisar una sugerencia explicada y ejecutar la confirmación con el acceso habilitado en la prueba. Volver a consultar su estado. | La acción humana queda registrada con el actor local de prueba y su estado persiste. Cualquier paso en la plataforma de pedidos es manual. |
+| A09 · Integridad | Presentar entradas con fecha inválida, ID relacionado inexistente, cantidad negativa, precio faltante, moneda ajena a COP/USD o clave de importación duplicada, según el flujo ejercitado. | La validación muestra la causa. Los datos previos permanecen consistentes y los rechazos de una ingesta quedan trazables. |
+| A10 · Informes | Comparar un periodo con el movimiento registrado y abrir la impresión desde el navegador. | La pantalla y la impresión presentan el mismo periodo y totales, con moneda y fecha de corte identificables. |
+
+Los casos controlados del paquete conservan sus resultados originales. La prueba didáctica «Frío en frontera» espera que 90 días sea frío. La aceptación empresarial usa estrictamente más de 90 días. La renovación a 45 días y la exclusión de anuladas se comprueban como comportamientos del paquete, sujetos a definición operativa antes de adoptarlos. El archivo de incidencias se usa de forma aislada para comprobar validaciones. El paquete Green Services conserva `05_Validacion/Casos_controlados.json`, `05_Validacion/Incidencias_esperadas.md` y `02_Documentacion/parametros_prueba.json`.
+
+## Validación antes de usar fuentes reales
+
+| Responsable por confirmar | Decisión o fuente requerida | Función dependiente |
+| --- | --- | --- |
+| Operaciones y custodio de datos | Autorizar y conciliar existencias, ventas, compras, clientes y productos. Precisar si se registra inventario desde el primer mes, qué histórico de ventas se carga, quién digita las operaciones y qué significa «com». | Importación histórica, disponibilidad real y ficha comercial. |
+| Finanzas | Confirmar si hay operaciones USD, identificar el canal oficial de TRM, aprobar vigencia y contingencia, y conciliar las definiciones de los informes. | Conversión operativa y reportes financieros. |
+| Operaciones y Comercial | Definir la regla de recurrencia y el seguimiento, quién confirma y cómo registra el pedido en la plataforma existente. | Sugerencias y seguimiento con datos reales. Una conexión al sistema de pedidos requiere autorización y contrato de integración propios. |
+| Responsable del entorno | Acordar equipo, alta de usuarios, permisos de cada área, acceso al entorno y respaldo. Validar la matriz provisional implementada con cuentas individuales. | Instalación empresarial, acceso y operación con datos reales. |
+
+Las pruebas con CSV, casos controlados y TRM simulada sustentan la aceptación local. Los resultados de un modelo entrenado con estos datos describen su comportamiento en el ejercicio sintético.
