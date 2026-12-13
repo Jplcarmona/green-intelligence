@@ -29,10 +29,14 @@ Plataforma interna de operación comercial, Data Warehouse Medallion en PostgreS
 
 ```mermaid
 flowchart LR
-  UI["Interfaz Web SPA<br/>(public/)"] -->|HTTP JSON / NDJSON| API["Servidor HTTP + RBAC<br/>(src/server.mjs · src/core/)"]
-  API -->|SQL transaccional| PG["PostgreSQL 18<br/>green_intelligence · bronze · silver · dw"]
-  API -->|Subproceso aislado| PY["Motor Analítico y ML Python<br/>(src/python/ · scikit-learn)"]
-  API -->|Orquestación y herramientas| AG["Asistente Agent 2.1<br/>(src/assistant/)"]
+  UI["Interfaz Web SPA<br/>(public/)"] <-->|HTTP JSON / NDJSON| API["Servidor HTTP + RBAC<br/>(src/server.mjs · src/core/)"]
+
+  subgraph BACKEND["Backend integrado (un solo servidor local)"]
+    API <-->|"JSON stdin/stdout<br/>(execFile bajo demanda)"| PY["Motor Analítico y ML Python<br/>(src/python/ · scikit-learn)"]
+    API <-->|Orquestación y herramientas| AG["Asistente Agent 2.1<br/>(src/assistant/)"]
+  end
+
+  API <-->|"SQL transaccional<br/>(operación + guarda ML en dw)"| PG["PostgreSQL 18<br/>green_intelligence · bronze · silver · dw"]
   AG -->|Consultas READ ONLY| PG
   AG -->|Planificación / Síntesis| LLM["Proveedor externo opcional<br/>(Gemini / OpenAI)"]
   AG -->|Respaldo local automático| OLL["Ollama local<br/>(127.0.0.1:11434)"]
